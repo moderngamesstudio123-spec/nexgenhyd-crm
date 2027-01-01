@@ -71,9 +71,17 @@ export default function LoginPage() {
         body: JSON.stringify({ idToken }),
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: { error?: string } = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = {};
+      }
       if (!res.ok) {
-        setError(data?.error ?? "Unable to sign in.");
+        setError(
+          data?.error ?? `Server error (${res.status}) while creating login session.`
+        );
         return;
       }
 
