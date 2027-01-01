@@ -89,6 +89,15 @@ export function StudentProfileClient({
   const [deleteOpen, setDeleteOpen] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
 
+  const [editingFollowUp, setEditingFollowUp] = React.useState<FollowUp | null>(null);
+  const [editNote, setEditNote] = React.useState("");
+  const [editType, setEditType] = React.useState<FollowUpType>("call");
+  const [editNextDate, setEditNextDate] = React.useState("");
+  const [savingEdit, setSavingEdit] = React.useState(false);
+
+  const [deletingFollowUp, setDeletingFollowUp] = React.useState<FollowUp | null>(null);
+  const [removingFollowUp, setRemovingFollowUp] = React.useState(false);
+
   async function handleAddFollowUp(e: React.FormEvent) {
     e.preventDefault();
     if (!note.trim()) return;
@@ -132,6 +141,68 @@ export function StudentProfileClient({
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Delete failed.");
       setDeleting(false);
+    }
+  }
+
+  function openEditFollowUp(f: FollowUp) {
+    setEditingFollowUp(f);
+    setEditNote(f.note);
+    setEditType(f.type);
+    setEditNextDate(f.nextFollowUpDate ?? "");
+  }
+
+  async function handleUpdateFollowUp(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingFollowUp || !editNote.trim()) return;
+    setSavingEdit(true);
+    try {
+      const res = await fetch(
+        `/api/students/${student.id}/follow-ups/${editingFollowUp.id}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            note: editNote,
+            type: editType,
+            nextFollowUpDate: editNextDate || null,
+          }),
+        }
+      );
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error ?? "Failed to update follow-up.");
+      setFollowUps((prev) =>
+        prev.map((item) =>
+          item.id === editingFollowUp.id ? json.followUp : item
+        )
+      );
+      setEditingFollowUp(null);
+      toast.success("Follow-up updated!");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Update failed.");
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
+  async function handleDeleteFollowUp() {
+    if (!deletingFollowUp) return;
+    setRemovingFollowUp(true);
+    try {
+      const res = await fetch(
+        `/api/students/${student.id}/follow-ups/${deletingFollowUp.id}`,
+        { method: "DELETE" }
+      );
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error ?? "Failed to delete follow-up.");
+      setFollowUps((prev) =>
+        prev.filter((item) => item.id !== deletingFollowUp.id)
+      );
+      setDeletingFollowUp(null);
+      toast.success("Follow-up deleted.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Delete failed.");
+    } finally {
+      setRemovingFollowUp(false);
     }
   }
 
@@ -315,9 +386,27 @@ export function StudentProfileClient({
                         <span className="font-semibold text-foreground capitalize">
                           {f.type} · {f.staffName}
                         </span>
-                        <span className="text-muted-foreground">
-                          {formatDateTimeIST(f.date)}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-muted-foreground">
+                            {formatDateTimeIST(f.date)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => openEditFollowUp(f)}
+                            className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground cursor-pointer"
+                            title="Edit follow-up"
+                          >
+                            <Edit className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeletingFollowUp(f)}
+                            className="p-1 rounded hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-500 cursor-pointer"
+                            title="Delete follow-up"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
                       <p className="text-sm whitespace-pre-wrap">{f.note}</p>
                       {f.nextFollowUpDate && (
@@ -422,7 +511,7 @@ export function StudentProfileClient({
         </DialogContent>
       </Dialog>
 
-      {/* Delete Confirmation */}
+      {/* Delete Student Confirmation */}
       <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -436,6 +525,101 @@ export function StudentProfileClient({
             <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={handleDeleteStudent} disabled={deleting}>
               {deleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit Follow-up Modal */}
+      <Dialog
+        open={Boolean(editingFollowUp)}
+        onOpenChange={(open) => !open && setEditingFollowUp(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Follow-up Note</DialogTitle>
+            <DialogDescription>
+              Update the follow-up note for <strong>{student.fullName}</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleUpdateFollowUp} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label>Contact Type</Label>
+              <Select
+                value={editType}
+                onValueChange={(v) => setEditType(v as FollowUpType)}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {FOLLOW_UP_TYPES.map((t) => (
+                    <SelectItem key={t.value} value={t.value}>
+                      {t.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-followup-note">Note *</Label>
+              <Textarea
+                id="edit-followup-note"
+                value={editNote}
+                onChange={(e) => setEditNote(e.target.value)}
+                required
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-followup-next">Next Follow-up Date</Label>
+              <Input
+                id="edit-followup-next"
+                type="date"
+                value={editNextDate}
+                onChange={(e) => setEditNextDate(e.target.value)}
+              />
+            </div>
+
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditingFollowUp(null)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={savingEdit}>
+                {savingEdit ? "Saving..." : "Save Changes"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Follow-up Confirmation */}
+      <AlertDialog
+        open={Boolean(deletingFollowUp)}
+        onOpenChange={(open) => !open && setDeletingFollowUp(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Follow-up Note?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently remove this follow-up note from{" "}
+              <strong>{student.fullName}</strong>&apos;s timeline.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removingFollowUp}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteFollowUp}
+              disabled={removingFollowUp}
+            >
+              {removingFollowUp ? "Deleting..." : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
