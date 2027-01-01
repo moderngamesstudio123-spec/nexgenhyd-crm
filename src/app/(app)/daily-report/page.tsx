@@ -127,41 +127,41 @@ export default function DailyReportPage() {
         <>
           {/* Summary Stats */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Card className="border-l-4 border-l-emerald-500">
+            <Card className="rounded-sm border-0 border-l-4 border-l-emerald-500 shadow-sm">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-muted-foreground">New Leads ({report.formattedDate})</p>
-                  <p className="text-2xl font-bold mt-1">{report.newLeads.length}</p>
+                  <p className="text-2xl font-bold mt-1.5">{report.newLeads.length}</p>
                 </div>
                 <Sparkles className="h-5 w-5 text-emerald-600" />
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-blue-500">
+            <Card className="rounded-sm border-0 border-l-4 border-l-blue-500 shadow-sm">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-muted-foreground">Follow-ups Completed</p>
-                  <p className="text-2xl font-bold mt-1">{report.followUpsDone.length}</p>
+                  <p className="text-2xl font-bold mt-1.5">{report.followUpsDone.length}</p>
                 </div>
                 <ClipboardList className="h-5 w-5 text-blue-600" />
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-amber-500">
+            <Card className="rounded-sm border-0 border-l-4 border-l-amber-500 shadow-sm">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-muted-foreground">Pending Follow-ups</p>
-                  <p className="text-2xl font-bold mt-1">{report.dueOnDateCount}</p>
+                  <p className="text-2xl font-bold mt-1.5">{report.dueOnDateCount}</p>
                 </div>
                 <CalendarCheck className="h-5 w-5 text-amber-600" />
               </CardContent>
             </Card>
 
-            <Card className="border-l-4 border-l-rose-500">
+            <Card className="rounded-sm border-0 border-l-4 border-l-rose-500 shadow-sm">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-muted-foreground">Overdue Follow-ups</p>
-                  <p className="text-2xl font-bold mt-1">{report.overdueCount}</p>
+                  <p className="text-2xl font-bold mt-1.5">{report.overdueCount}</p>
                 </div>
                 <AlertTriangle className="h-5 w-5 text-rose-600" />
               </CardContent>
