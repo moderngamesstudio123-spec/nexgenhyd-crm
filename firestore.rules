@@ -1,0 +1,73 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function isActiveUser() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userDoc().data.active == true;
+    }
+
+    function isAdmin() {
+      return isActiveUser() && userDoc().data.role == 'admin';
+    }
+
+    function isCounselor() {
+      return isActiveUser() && userDoc().data.role == 'counselor';
+    }
+
+    function isAssignedToMe(studentData) {
+      return isCounselor() && studentData.assignedCounselorId == request.auth.uid;
+    }
+
+    // Staff profiles: only active users can read their own profile;
+    // Admins can read and manage all staff profiles.
+    // Creating/disabling Auth accounts is done via Firebase Admin SDK on the server.
+    match /users/{userId} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Students collection:
+    // - Admin: full read, create, update, delete
+    // - Counselor: read/create/update ONLY students assigned to themselves; cannot delete or reassign
+    match /students/{studentId} {
+      allow read: if isAdmin() || isAssignedToMe(resource.data);
+
+      allow create: if isAdmin()
+        || (isCounselor() && request.resource.data.assignedCounselorId == request.auth.uid);
+
+      allow update: if isAdmin()
+        || (
+          isAssignedToMe(resource.data)
+          && request.resource.data.assignedCounselorId == resource.data.assignedCounselorId
+        );
+
+      allow delete: if isAdmin();
+
+      // Follow-up history subcollection follows parent student ownership
+      match /followUps/{followUpId} {
+        allow read: if isAdmin()
+          || isAssignedToMe(get(/databases/$(database)/documents/students/$(studentId)).data);
+
+        allow create: if isAdmin()
+          || isAssignedToMe(get(/databases/$(database)/documents/students/$(studentId)).data);
+
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
