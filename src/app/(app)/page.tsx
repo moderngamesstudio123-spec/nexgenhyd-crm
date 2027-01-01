@@ -232,7 +232,7 @@ export default function DashboardPage() {
       {/* Main Grid: Status Breakdown + Recent Students (Left) | Upcoming Deadlines (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          {/* Application Status Counts (coursefinder.ai-style 4-column grid) */}
+          {/* Application Status Counts (coursefinder.ai-style square tiles) */}
           <Card>
             <CardHeader className="pb-3 flex flex-row items-center justify-between">
               <CardTitle className="text-base">Application Status Overview</CardTitle>
@@ -244,7 +244,7 @@ export default function DashboardPage() {
               </Link>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-4">
                 {APPLICATION_STATUSES.map((status) => {
                   const style = STATUS_STYLES[status];
                   return (
@@ -252,14 +252,14 @@ export default function DashboardPage() {
                       key={status}
                       href={`/students?status=${encodeURIComponent(status)}`}
                       className={cn(
-                        "rounded-lg border border-border/70 border-l-[3px] bg-slate-50/80 dark:bg-slate-900/60 p-4 min-h-[88px] flex flex-col justify-between hover:bg-muted/70 hover:shadow-xs transition-all",
+                        "rounded-sm border-l-4 bg-slate-50 dark:bg-slate-900/70 shadow-xs p-4 min-h-[104px] flex flex-col justify-between hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors",
                         style.border
                       )}
                     >
-                      <p className="text-xs font-medium text-muted-foreground leading-snug">
+                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-snug">
                         {status}
                       </p>
-                      <p className="text-2xl font-bold tracking-tight mt-2">
+                      <p className="text-2xl font-bold tracking-tight text-foreground">
                         {data.statusCounts[status] ?? 0}
                       </p>
                     </Link>
