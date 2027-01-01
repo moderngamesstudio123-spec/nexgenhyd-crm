@@ -92,8 +92,18 @@ export default function LoginPage() {
         setError("Incorrect email or password. Please try again.");
       } else if (code === "auth/too-many-requests") {
         setError("Too many failed attempts. Please wait a minute and try again.");
+      } else if (code === "auth/unauthorized-domain") {
+        setError(
+          "This domain is not authorized in Firebase Auth. Add it under Firebase Console → Authentication → Settings → Authorized domains."
+        );
+      } else if (code === "auth/network-request-failed") {
+        setError("Network error reaching Firebase. Please check your internet connection.");
       } else {
-        setError("Sign in failed. Please check your connection and try again.");
+        setError(
+          code
+            ? `Sign in failed (${code}). Please try again.`
+            : "Sign in failed. Please check your connection and try again."
+        );
       }
     } finally {
       setLoading(false);
