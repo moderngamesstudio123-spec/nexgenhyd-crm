@@ -232,7 +232,7 @@ export default function DashboardPage() {
       {/* Main Grid: Status Breakdown + Recent Students (Left) | Upcoming Deadlines (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-          {/* Application Status Counts */}
+          {/* Application Status Counts (coursefinder.ai-style 4-column grid) */}
           <Card>
             <CardHeader className="pb-3 flex flex-row items-center justify-between">
               <CardTitle className="text-base">Application Status Overview</CardTitle>
@@ -244,7 +244,7 @@ export default function DashboardPage() {
               </Link>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
                 {APPLICATION_STATUSES.map((status) => {
                   const style = STATUS_STYLES[status];
                   return (
@@ -252,14 +252,14 @@ export default function DashboardPage() {
                       key={status}
                       href={`/students?status=${encodeURIComponent(status)}`}
                       className={cn(
-                        "rounded-lg border border-border border-l-4 p-3 hover:bg-muted/50 transition-colors",
+                        "rounded-lg border border-border/70 border-l-[3px] bg-slate-50/80 dark:bg-slate-900/60 p-4 min-h-[88px] flex flex-col justify-between hover:bg-muted/70 hover:shadow-xs transition-all",
                         style.border
                       )}
                     >
-                      <p className="text-xs text-muted-foreground truncate" title={status}>
+                      <p className="text-xs font-medium text-muted-foreground leading-snug">
                         {status}
                       </p>
-                      <p className="text-xl font-bold mt-1">
+                      <p className="text-2xl font-bold tracking-tight mt-2">
                         {data.statusCounts[status] ?? 0}
                       </p>
                     </Link>
