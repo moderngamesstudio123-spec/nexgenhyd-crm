@@ -19,10 +19,10 @@ function getAdminApp(): App {
     );
   }
 
-  const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY!.replace(
-    /\\n/g,
-    "\n"
-  );
+  const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY!
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .replace(/\\n/g, "\n");
 
   adminApp = initializeApp({
     credential: cert({
