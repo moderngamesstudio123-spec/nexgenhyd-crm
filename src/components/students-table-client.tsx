@@ -338,6 +338,7 @@ export function StudentsTableClient({
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Counselors</SelectItem>
+                <SelectItem value="unassigned">Unassigned (Empty)</SelectItem>
                 {counselors.map((c) => (
                   <SelectItem key={c.uid} value={c.uid}>
                     {c.name}
@@ -530,13 +531,14 @@ export function StudentsTableClient({
                     <td className="px-4 py-3">
                       {currentUser.role === "admin" ? (
                         <Select
-                          value={s.assignedCounselorId}
+                          value={s.assignedCounselorId || "unassigned"}
                           onValueChange={(val) => handleReassign(s.id, val)}
                         >
                           <SelectTrigger className="h-8 w-36 text-xs">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
+                            <SelectItem value="unassigned">Unassigned</SelectItem>
                             {counselors.map((c) => (
                               <SelectItem key={c.uid} value={c.uid}>
                                 {c.name}
@@ -545,7 +547,9 @@ export function StudentsTableClient({
                           </SelectContent>
                         </Select>
                       ) : (
-                        <span className="text-xs">{s.assignedCounselorName}</span>
+                        <span className="text-xs">
+                          {s.assignedCounselorName || "Unassigned"}
+                        </span>
                       )}
                     </td>
 

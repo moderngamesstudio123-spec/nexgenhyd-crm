@@ -70,7 +70,9 @@ export function StudentForm({
     initialStudent?.leadSource ?? LEAD_SOURCES[0]
   );
   const [assignedCounselorId, setAssignedCounselorId] = React.useState(
-    initialStudent?.assignedCounselorId ?? currentUser.uid
+    initialStudent
+      ? initialStudent.assignedCounselorId || "unassigned"
+      : currentUser.uid
   );
   const [status, setStatus] = React.useState<ApplicationStatus>(
     initialStudent?.status ?? "New Enquiry"
@@ -428,6 +430,7 @@ export function StudentForm({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value="unassigned">Unassigned (Empty)</SelectItem>
                   {counselors.map((c) => (
                     <SelectItem key={c.uid} value={c.uid}>
                       {c.name} ({c.role})

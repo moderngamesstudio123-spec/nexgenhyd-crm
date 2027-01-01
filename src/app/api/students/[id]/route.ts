@@ -88,22 +88,27 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
             { status: 403 }
           );
         }
-        const counselorSnap = await db
-          .collection("users")
-          .doc(body.assignedCounselorId)
-          .get();
-        if (!counselorSnap.exists) {
-          return NextResponse.json(
-            { error: "Selected counselor was not found." },
-            { status: 400 }
+        if (!body.assignedCounselorId || body.assignedCounselorId === "unassigned") {
+          updates.assignedCounselorId = "";
+          updates.assignedCounselorName = "Unassigned";
+        } else {
+          const counselorSnap = await db
+            .collection("users")
+            .doc(body.assignedCounselorId)
+            .get();
+          if (!counselorSnap.exists) {
+            return NextResponse.json(
+              { error: "Selected counselor was not found." },
+              { status: 400 }
+            );
+          }
+          const counselor = serializeUser(
+            counselorSnap.id,
+            counselorSnap.data() ?? {}
           );
+          updates.assignedCounselorId = counselor.uid;
+          updates.assignedCounselorName = counselor.name;
         }
-        const counselor = serializeUser(
-          counselorSnap.id,
-          counselorSnap.data() ?? {}
-        );
-        updates.assignedCounselorId = counselor.uid;
-        updates.assignedCounselorName = counselor.name;
       }
 
       await docRef.update(updates);
@@ -145,25 +150,26 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
     let assignedCounselorId = existing.assignedCounselorId;
     let assignedCounselorName = existing.assignedCounselorName;
 
-    // Only Admins may reassign students to another counselor
-    if (
-      user.role === "admin" &&
-      data.assignedCounselorId &&
-      data.assignedCounselorId !== existing.assignedCounselorId
-    ) {
-      const counselorSnap = await db
-        .collection("users")
-        .doc(data.assignedCounselorId)
-        .get();
-      if (!counselorSnap.exists) {
-        return NextResponse.json(
-          { error: "Selected counselor was not found." },
-          { status: 400 }
-        );
+    // Only Admins may reassign students to another counselor or unassign
+    if (user.role === "admin") {
+      if (!data.assignedCounselorId || data.assignedCounselorId === "unassigned") {
+        assignedCounselorId = "";
+        assignedCounselorName = "Unassigned";
+      } else if (data.assignedCounselorId !== existing.assignedCounselorId) {
+        const counselorSnap = await db
+          .collection("users")
+          .doc(data.assignedCounselorId)
+          .get();
+        if (!counselorSnap.exists) {
+          return NextResponse.json(
+            { error: "Selected counselor was not found." },
+            { status: 400 }
+          );
+        }
+        const counselor = serializeUser(counselorSnap.id, counselorSnap.data() ?? {});
+        assignedCounselorId = counselor.uid;
+        assignedCounselorName = counselor.name;
       }
-      const counselor = serializeUser(counselorSnap.id, counselorSnap.data() ?? {});
-      assignedCounselorId = counselor.uid;
-      assignedCounselorName = counselor.name;
     }
 
     await docRef.update({

@@ -34,7 +34,7 @@ export const studentSchema = z.object({
   university: z.string().trim().max(160).optional().default(""),
   intake: z.string().trim().min(1, "Select an intake").max(60),
   leadSource: z.string().trim().min(1, "Select a lead source").max(60),
-  assignedCounselorId: z.string().trim().min(1, "Assign a counselor").optional(),
+  assignedCounselorId: z.string().trim().optional().default(""),
   status: z.enum(APPLICATION_STATUSES),
   applicationDeadline: dateFieldSchema,
   nextFollowUpDate: dateFieldSchema,

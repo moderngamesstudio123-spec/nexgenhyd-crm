@@ -34,6 +34,8 @@ export async function GET(req: NextRequest) {
     let query: FirebaseFirestore.Query = db.collection("students");
     if (user.role !== "admin") {
       query = query.where("assignedCounselorId", "==", user.uid);
+    } else if (counselorId === "unassigned") {
+      query = query.where("assignedCounselorId", "==", "");
     } else if (counselorId && counselorId !== "all") {
       query = query.where("assignedCounselorId", "==", counselorId);
     }
@@ -141,20 +143,25 @@ export async function POST(req: NextRequest) {
     let assignedCounselorId = user.uid;
     let assignedCounselorName = user.name;
 
-    if (user.role === "admin" && data.assignedCounselorId) {
-      const counselorSnap = await db
-        .collection("users")
-        .doc(data.assignedCounselorId)
-        .get();
-      if (!counselorSnap.exists) {
-        return NextResponse.json(
-          { error: "Selected counselor was not found." },
-          { status: 400 }
-        );
+    if (user.role === "admin") {
+      if (!data.assignedCounselorId || data.assignedCounselorId === "unassigned") {
+        assignedCounselorId = "";
+        assignedCounselorName = "Unassigned";
+      } else {
+        const counselorSnap = await db
+          .collection("users")
+          .doc(data.assignedCounselorId)
+          .get();
+        if (!counselorSnap.exists) {
+          return NextResponse.json(
+            { error: "Selected counselor was not found." },
+            { status: 400 }
+          );
+        }
+        const counselor = serializeUser(counselorSnap.id, counselorSnap.data() ?? {});
+        assignedCounselorId = counselor.uid;
+        assignedCounselorName = counselor.name;
       }
-      const counselor = serializeUser(counselorSnap.id, counselorSnap.data() ?? {});
-      assignedCounselorId = counselor.uid;
-      assignedCounselorName = counselor.name;
     }
 
     const phoneNormalized = normalizePhone(data.phoneCountryCode, data.phoneNumber);
