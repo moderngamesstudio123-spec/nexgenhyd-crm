@@ -61,6 +61,7 @@ export function StudentsTableClient({
 
   const [searchInput, setSearchInput] = React.useState("");
   const [searchQuery, setSearchQuery] = React.useState("");
+  const [searchFocused, setSearchFocused] = React.useState(false);
   const [statusFilter, setStatusFilter] = React.useState(
     searchParams.get("status") ?? "all"
   );
@@ -118,6 +119,18 @@ export function StudentsTableClient({
       setLoading(false);
     }
   }, [buildStudentsQuery]);
+
+  // Live debounced search as you type
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      const trimmed = searchInput.trim();
+      setSearchQuery((prev) => {
+        if (prev !== trimmed) setPage(1);
+        return trimmed;
+      });
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   React.useEffect(() => {
     let active = true;
@@ -342,8 +355,29 @@ export function StudentsTableClient({
               placeholder="Search by student name, phone, email, or university..."
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
               className="pl-9"
             />
+            {searchFocused && searchInput.trim().length >= 2 && items.length > 0 && (
+              <div className="absolute left-0 right-0 top-11 z-30 rounded-lg border border-border bg-popover shadow-lg divide-y divide-border max-h-64 overflow-y-auto">
+                {items.slice(0, 6).map((s) => (
+                  <Link
+                    key={s.id}
+                    href={`/students/${s.id}`}
+                    className="flex items-center justify-between px-3 py-2.5 hover:bg-muted transition-colors text-sm"
+                  >
+                    <div className="min-w-0 pr-2">
+                      <p className="font-medium truncate">{s.fullName}</p>
+                      <p className="text-xs text-muted-foreground truncate">
+                        {s.phoneNormalized} · {s.countryOfInterest}
+                      </p>
+                    </div>
+                    <StatusBadge status={s.status} />
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
           <Button type="submit">Search</Button>
           {(searchQuery ||
