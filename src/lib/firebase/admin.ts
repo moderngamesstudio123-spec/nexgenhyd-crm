@@ -19,10 +19,24 @@ function getAdminApp(): App {
     );
   }
 
-  const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY!
+  let privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY!
     .trim()
     .replace(/^["']|["']$/g, "")
+    .replace(/\\\\n/g, "\n")
     .replace(/\\n/g, "\n");
+
+  // Reconstruct valid PEM line breaks if pasted as a single space-separated line
+  if (
+    privateKey.includes("-----BEGIN PRIVATE KEY-----") &&
+    !privateKey.includes("\n")
+  ) {
+    const body = privateKey
+      .replace("-----BEGIN PRIVATE KEY-----", "")
+      .replace("-----END PRIVATE KEY-----", "")
+      .replace(/\s+/g, "");
+    const lines = body.match(/.{1,64}/g) ?? [];
+    privateKey = `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----\n`;
+  }
 
   adminApp = initializeApp({
     credential: cert({
