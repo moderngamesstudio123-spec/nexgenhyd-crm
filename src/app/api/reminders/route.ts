@@ -27,6 +27,7 @@ export async function GET() {
 
     const isClosed = (s: Student) =>
       s.status === "Closed" ||
+      s.status === "Not Interested" ||
       s.status === "Visa Approved" ||
       s.status === "Visa Rejected";
 

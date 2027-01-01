@@ -8,6 +8,7 @@ export const APPLICATION_STATUSES = [
   "Visa Filed",
   "Visa Approved",
   "Visa Rejected",
+  "Not Interested",
   "Closed",
 ] as const;
 
@@ -84,6 +85,13 @@ export const STATUS_STYLES: Record<
     border: "border-l-rose-500",
     dot: "bg-rose-500",
     text: "text-rose-600 dark:text-rose-400",
+  },
+  "Not Interested": {
+    badge:
+      "bg-zinc-100 text-zinc-700 border-zinc-300 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700",
+    border: "border-l-zinc-500",
+    dot: "bg-zinc-500",
+    text: "text-zinc-600 dark:text-zinc-400",
   },
   Closed: {
     badge:

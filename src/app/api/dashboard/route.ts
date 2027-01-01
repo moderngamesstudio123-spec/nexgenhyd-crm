@@ -49,7 +49,11 @@ export async function GET() {
         newToday += 1;
       }
 
-      const isClosed = s.status === "Closed" || s.status === "Visa Approved" || s.status === "Visa Rejected";
+      const isClosed =
+        s.status === "Closed" ||
+        s.status === "Not Interested" ||
+        s.status === "Visa Approved" ||
+        s.status === "Visa Rejected";
 
       if (s.nextFollowUpDate && !isClosed) {
         if (s.nextFollowUpDate < today) overdueFollowUps += 1;
