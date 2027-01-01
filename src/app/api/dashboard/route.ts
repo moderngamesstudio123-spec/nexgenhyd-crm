@@ -50,7 +50,7 @@ export async function GET() {
       }
 
       const isClosed =
-        s.status === "Closed" ||
+        s.status === "GRANT" ||
         s.status === "Not Interested" ||
         s.status === "Visa Approved" ||
         s.status === "Visa Rejected";

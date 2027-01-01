@@ -97,7 +97,7 @@ function mapStatus(raw: string): ApplicationStatus {
   if (s.includes("visa filed")) return "Visa Filed";
   if (s.includes("visa approved") || s.includes("visa received")) return "Visa Approved";
   if (s.includes("visa rejected") || s.includes("rejected")) return "Visa Rejected";
-  if (s.includes("closed") || s.includes("not interested") || s.includes("lost")) return "Closed";
+  if (s.includes("closed") || s.includes("not interested") || s.includes("lost")) return "Not Interested";
   return "New Enquiry";
 }
 

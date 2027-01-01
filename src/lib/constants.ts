@@ -9,7 +9,7 @@ export const APPLICATION_STATUSES = [
   "Visa Approved",
   "Visa Rejected",
   "Not Interested",
-  "Closed",
+  "GRANT",
 ] as const;
 
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
@@ -93,12 +93,12 @@ export const STATUS_STYLES: Record<
     dot: "bg-zinc-500",
     text: "text-zinc-600 dark:text-zinc-400",
   },
-  Closed: {
+  GRANT: {
     badge:
-      "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
-    border: "border-l-slate-400",
-    dot: "bg-slate-400",
-    text: "text-slate-600 dark:text-slate-400",
+      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
+    border: "border-l-emerald-600",
+    dot: "bg-emerald-600",
+    text: "text-emerald-700 dark:text-emerald-400",
   },
 };
 

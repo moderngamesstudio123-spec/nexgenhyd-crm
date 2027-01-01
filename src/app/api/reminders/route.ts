@@ -26,7 +26,7 @@ export async function GET() {
     const in30 = getDateISTOffset(30);
 
     const isClosed = (s: Student) =>
-      s.status === "Closed" ||
+      s.status === "GRANT" ||
       s.status === "Not Interested" ||
       s.status === "Visa Approved" ||
       s.status === "Visa Rejected";
