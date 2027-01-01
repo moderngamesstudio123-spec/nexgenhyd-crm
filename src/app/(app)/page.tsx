@@ -200,7 +200,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* KPI Cards (left-bordered like coursefinder.ai) */}
+      {/* KPI Cards (crisp square-cornered tiles like coursefinder.ai) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {kpis.map((kpi) => {
           const Icon = kpi.icon;
@@ -208,7 +208,7 @@ export default function DashboardPage() {
             <Link key={kpi.label} href={kpi.href}>
               <Card
                 className={cn(
-                  "border-l-4 hover:shadow-md transition-shadow cursor-pointer",
+                  "rounded-sm border-0 border-l-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer",
                   kpi.border
                 )}
               >
@@ -217,9 +217,9 @@ export default function DashboardPage() {
                     <p className="text-xs font-medium text-muted-foreground">
                       {kpi.label}
                     </p>
-                    <p className="text-2xl font-bold mt-1">{kpi.value}</p>
+                    <p className="text-2xl font-bold mt-1.5">{kpi.value}</p>
                   </div>
-                  <div className={cn("p-2.5 rounded-lg bg-muted/70", kpi.iconColor)}>
+                  <div className={cn("p-2.5 rounded-sm bg-muted/70", kpi.iconColor)}>
                     <Icon className="h-5 w-5" />
                   </div>
                 </CardContent>
