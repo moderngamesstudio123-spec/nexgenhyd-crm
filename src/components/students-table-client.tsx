@@ -68,6 +68,7 @@ export function StudentsTableClient({
   const [countryFilter, setCountryFilter] = React.useState("all");
   const [intakeFilter, setIntakeFilter] = React.useState("all");
   const [counselorFilter, setCounselorFilter] = React.useState("all");
+  const [todayOnly, setTodayOnly] = React.useState(false);
   const [sortBy, setSortBy] = React.useState("updatedAt");
   const [sortDir, setSortDir] = React.useState<"asc" | "desc">("desc");
   const [page, setPage] = React.useState(1);
@@ -87,6 +88,7 @@ export function StudentsTableClient({
       country: countryFilter,
       intake: intakeFilter,
       counselorId: counselorFilter,
+      todayOnly: String(todayOnly),
       sortBy,
       sortDir,
       page: String(page),
@@ -98,6 +100,7 @@ export function StudentsTableClient({
     countryFilter,
     intakeFilter,
     counselorFilter,
+    todayOnly,
     sortBy,
     sortDir,
     page,
@@ -381,11 +384,22 @@ export function StudentsTableClient({
             )}
           </div>
           <Button type="submit">Search</Button>
+          <Button
+            type="button"
+            variant={todayOnly ? "default" : "outline"}
+            onClick={() => {
+              setTodayOnly((v) => !v);
+              setPage(1);
+            }}
+          >
+            Today Only
+          </Button>
           {(searchQuery ||
             statusFilter !== "all" ||
             countryFilter !== "all" ||
             intakeFilter !== "all" ||
-            counselorFilter !== "all") && (
+            counselorFilter !== "all" ||
+            todayOnly) && (
             <Button
               type="button"
               variant="ghost"
@@ -396,6 +410,7 @@ export function StudentsTableClient({
                 setCountryFilter("all");
                 setIntakeFilter("all");
                 setCounselorFilter("all");
+                setTodayOnly(false);
                 setPage(1);
               }}
             >

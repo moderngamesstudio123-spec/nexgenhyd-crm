@@ -7,6 +7,7 @@ import {
   ClipboardList,
   Copy,
   MessageCircle,
+  Plus,
   Sparkles,
   Users,
   AlertTriangle,
@@ -114,6 +115,12 @@ export default function DailyReportPage() {
           <Button variant="whatsapp" onClick={handleSendWhatsApp} disabled={!report}>
             <MessageCircle className="h-4 w-4" />
             Send on WhatsApp
+          </Button>
+          <Button asChild>
+            <Link href="/students/new">
+              <Plus className="h-4 w-4" />
+              New Admission
+            </Link>
           </Button>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { AuthError, requireApiUser } from "@/lib/auth";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { serializeStudent, serializeUser } from "@/lib/firestore-helpers";
 import { studentSchema } from "@/lib/validations";
-import { normalizePhone } from "@/lib/utils";
+import { normalizePhone, getTodayIST, isoToDateIST } from "@/lib/utils";
 import type { Student } from "@/lib/types";
 
 function compareStrings(a: string, b: string): number {
@@ -22,6 +22,7 @@ export async function GET(req: NextRequest) {
     const country = (params.get("country") ?? "").trim();
     const intake = (params.get("intake") ?? "").trim();
     const counselorId = (params.get("counselorId") ?? "").trim();
+    const todayOnly = params.get("todayOnly") === "true";
     const sortBy = (params.get("sortBy") ?? "updatedAt").trim();
     const sortDir = params.get("sortDir") === "asc" ? "asc" : "desc";
     const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
@@ -53,6 +54,14 @@ export async function GET(req: NextRequest) {
     }
     if (intake && intake !== "all") {
       students = students.filter((s) => s.intake === intake);
+    }
+    if (todayOnly) {
+      const today = getTodayIST();
+      students = students.filter(
+        (s) =>
+          isoToDateIST(s.createdAt) === today ||
+          isoToDateIST(s.updatedAt) === today
+      );
     }
     if (search) {
       students = students.filter((s) => {

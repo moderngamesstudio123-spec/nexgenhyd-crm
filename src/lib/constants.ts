@@ -1,5 +1,6 @@
 export const APPLICATION_STATUSES = [
   "New Enquiry",
+  "Call Not Received",
   "Counselling Done",
   "Documents Pending",
   "Application Submitted",
@@ -29,6 +30,13 @@ export const STATUS_STYLES: Record<
     border: "border-l-sky-500",
     dot: "bg-sky-500",
     text: "text-sky-600 dark:text-sky-400",
+  },
+  "Call Not Received": {
+    badge:
+      "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800",
+    border: "border-l-orange-500",
+    dot: "bg-orange-500",
+    text: "text-orange-600 dark:text-orange-400",
   },
   "Counselling Done": {
     badge:
