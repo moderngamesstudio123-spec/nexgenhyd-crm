@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
     const country = (params.get("country") ?? "").trim();
     const intake = (params.get("intake") ?? "").trim();
     const counselorId = (params.get("counselorId") ?? "").trim();
-    const sortBy = (params.get("sortBy") ?? "createdAt").trim();
+    const sortBy = (params.get("sortBy") ?? "updatedAt").trim();
     const sortDir = params.get("sortDir") === "asc" ? "asc" : "desc";
     const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
     const pageSize = Math.min(
@@ -86,6 +86,9 @@ export async function GET(req: NextRequest) {
           result = (a.nextFollowUpDate ?? "9999-12-31").localeCompare(
             b.nextFollowUpDate ?? "9999-12-31"
           );
+          break;
+        case "updatedAt":
+          result = a.updatedAt.localeCompare(b.updatedAt);
           break;
         case "createdAt":
         default:

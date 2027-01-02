@@ -24,7 +24,7 @@ import {
   INTAKES,
 } from "@/lib/constants";
 import type { Student, UserProfile } from "@/lib/types";
-import { buildWhatsAppUrl, formatDateDDMMYYYY } from "@/lib/utils";
+import { buildWhatsAppUrl, formatDateDDMMYYYY, getTodayIST, isoToDateIST } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -68,7 +68,7 @@ export function StudentsTableClient({
   const [countryFilter, setCountryFilter] = React.useState("all");
   const [intakeFilter, setIntakeFilter] = React.useState("all");
   const [counselorFilter, setCounselorFilter] = React.useState("all");
-  const [sortBy, setSortBy] = React.useState("createdAt");
+  const [sortBy, setSortBy] = React.useState("updatedAt");
   const [sortDir, setSortDir] = React.useState<"asc" | "desc">("desc");
   const [page, setPage] = React.useState(1);
 
@@ -442,7 +442,7 @@ export function StudentsTableClient({
                   <th className="text-left px-4 py-3 font-semibold">
                     <button
                       type="button"
-                      onClick={() => toggleSort("fullName")}
+                      onClick={() => toggleSort("updatedAt")}
                       className="inline-flex items-center gap-1 hover:text-foreground cursor-pointer"
                     >
                       Student Name <ArrowUpDown className="h-3 w-3" />
@@ -485,14 +485,24 @@ export function StudentsTableClient({
                 {items.map((s) => (
                   <tr key={s.id} className="hover:bg-muted/30 transition-colors">
                     <td className="px-4 py-3">
-                      <Link
-                        href={`/students/${s.id}`}
-                        className="font-semibold text-foreground hover:text-emerald-600 block"
-                      >
-                        {s.fullName}
-                      </Link>
-                      <span className="text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Link
+                          href={`/students/${s.id}`}
+                          className="font-semibold text-foreground hover:text-emerald-600"
+                        >
+                          {s.fullName}
+                        </Link>
+                        {isoToDateIST(s.updatedAt) === getTodayIST() && (
+                          <span className="inline-flex items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300 px-2 py-0.5 text-[10px] font-semibold">
+                            Updated Today
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs text-muted-foreground block">
                         Added {formatDateDDMMYYYY(s.createdAt)}
+                        {isoToDateIST(s.updatedAt) !== isoToDateIST(s.createdAt)
+                          ? ` · Updated ${formatDateDDMMYYYY(s.updatedAt)}`
+                          : ""}
                       </span>
                     </td>
 

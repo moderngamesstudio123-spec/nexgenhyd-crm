@@ -36,6 +36,14 @@ export async function GET(req: NextRequest) {
       (s) => isoToDateIST(s.createdAt) === targetDate
     );
 
+    const updatedToday = students
+      .filter(
+        (s) =>
+          isoToDateIST(s.updatedAt) === targetDate &&
+          isoToDateIST(s.createdAt) !== targetDate
+      )
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+
     const isClosed = (s: Student) =>
       s.status === "GRANT" ||
       s.status === "Not Interested" ||
@@ -83,6 +91,7 @@ export async function GET(req: NextRequest) {
       ``,
       `📊 *Daily Summary*`,
       `• New Leads Added: ${newLeads.length}`,
+      `• Files Updated Today: ${updatedToday.length}`,
       `• Follow-ups Completed: ${followUpsDone.length}`,
       `• Pending Follow-ups (${formattedDate}): ${dueOnDateCount}`,
       `• Overdue Follow-ups: ${overdueCount}`,
@@ -98,6 +107,13 @@ export async function GET(req: NextRequest) {
       });
     }
 
+    if (updatedToday.length > 0) {
+      lines.push(``, `📝 *Files Updated (${updatedToday.length})*`);
+      updatedToday.slice(0, 15).forEach((s, idx) => {
+        lines.push(`${idx + 1}. ${s.fullName} — [${s.status}] (${s.assignedCounselorName || "Unassigned"})`);
+      });
+    }
+
     if (followUpsDone.length > 0) {
       lines.push(``, `✅ *Follow-ups Logged (${followUpsDone.length})*`);
       followUpsDone.slice(0, 15).forEach((f, idx) => {
@@ -110,6 +126,7 @@ export async function GET(req: NextRequest) {
       formattedDate,
       totalStudents: students.length,
       newLeads,
+      updatedToday,
       followUpsDone,
       overdueCount,
       dueOnDateCount,

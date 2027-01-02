@@ -38,6 +38,7 @@ interface DailyReportResponse {
   formattedDate: string;
   totalStudents: number;
   newLeads: Student[];
+  updatedToday: Student[];
   followUpsDone: DailyFollowUp[];
   overdueCount: number;
   dueOnDateCount: number;
@@ -126,7 +127,7 @@ export default function DailyReportPage() {
       ) : (
         <>
           {/* Summary Stats */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <Card className="rounded-sm border-0 border-l-4 border-l-emerald-500 shadow-sm">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
@@ -134,6 +135,16 @@ export default function DailyReportPage() {
                   <p className="text-2xl font-bold mt-1.5">{report.newLeads.length}</p>
                 </div>
                 <Sparkles className="h-5 w-5 text-emerald-600" />
+              </CardContent>
+            </Card>
+
+            <Card className="rounded-sm border-0 border-l-4 border-l-teal-500 shadow-sm">
+              <CardContent className="p-4 flex items-center justify-between">
+                <div>
+                  <p className="text-xs text-muted-foreground">Files Updated</p>
+                  <p className="text-2xl font-bold mt-1.5">{report.updatedToday?.length ?? 0}</p>
+                </div>
+                <Users className="h-5 w-5 text-teal-600" />
               </CardContent>
             </Card>
 
@@ -167,6 +178,43 @@ export default function DailyReportPage() {
               </CardContent>
             </Card>
           </div>
+
+          {/* Files Updated Today */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Users className="h-4 w-4 text-teal-600" />
+                Files Updated on {report.formattedDate} ({report.updatedToday?.length ?? 0})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {!report.updatedToday || report.updatedToday.length === 0 ? (
+                <p className="text-sm text-muted-foreground py-6 text-center">
+                  No existing student files were updated on {report.formattedDate}.
+                </p>
+              ) : (
+                <div className="divide-y divide-border">
+                  {report.updatedToday.map((s) => (
+                    <div key={s.id} className="py-3 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <Link
+                          href={`/students/${s.id}`}
+                          className="text-sm font-medium hover:text-emerald-600 truncate block"
+                        >
+                          {s.fullName}
+                        </Link>
+                        <p className="text-xs text-muted-foreground">
+                          {s.countryOfInterest} · {s.assignedCounselorName || "Unassigned"} · Updated{" "}
+                          {formatDateTimeIST(s.updatedAt)}
+                        </p>
+                      </div>
+                      <StatusBadge status={s.status} />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* New Leads List */}
